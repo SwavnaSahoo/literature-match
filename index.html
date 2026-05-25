@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reading Room · A Quiet Inquiry</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="room">
+  <div class="room__painting"></div>
+  <div class="room__veil"></div>
+  <div class="room__grain"></div>
+
+  <header class="chrome">
+    <div class="chrome__brand">The Reading Room</div>
+    <nav class="chrome__nav">
+      <a href="#" id="nav-restart">Begin Again</a>
+    </nav>
+  </header>
+
+  <!-- INTRO -->
+  <section id="intro" class="col col--center">
+    <p class="eyebrow">Vol. I &nbsp;·&nbsp; A Quiet Inquiry</p>
+    <h1 class="display display--xxl">The Reading<br>Room</h1>
+    <p class="lede">Nine questions about who you are,<br>and a writer to take home with you.</p>
+    <div class="btn-row">
+      <button class="btn btn--primary" id="begin-btn">Enter →</button>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="col hidden"></section>
+
+  <!-- RESULT -->
+  <section id="result" class="col col--centered hidden"></section>
+
+  <p class="room__caption">Morning Sun, 1952 · After Edward Hopper</p>
+</div>
+
+<script src="assets/paintings.js"></script>
+<script src="assets/writers.js"></script>
+<script src="assets/portraits.js"></script>
+<script>
+const QUESTIONS = [
+  { id: 'feeling', painting: 'womanInSun', prompt: 'Which feeling is most dear to you?', sub: 'The one you keep returning to, even when life pulls you elsewhere.', options: [
+    { value: 'excitement', label: 'Excitement', desc: 'a flicker of something about to begin' },
+    { value: 'comfort', label: 'Comfort', desc: 'the soft weight of being known' },
+    { value: 'companionship', label: 'Companionship', desc: 'someone beside you in the dark' },
+    { value: 'awe', label: 'Awe', desc: 'standing small under something vast' },
+    { value: 'longing', label: 'Longing', desc: 'reaching for what you cannot quite touch' },
+    { value: 'mischief', label: 'Mischief', desc: 'the laugh you try to hide' },
+  ]},
+  { id: 'childhood', painting: 'roomInBrooklyn', prompt: 'When you look back at your childhood, what stays with you most?', sub: '', options: [
+    { value: 'friends', label: 'Hanging out with friends', desc: 'bikes, backyards, the long stretch of a summer afternoon' },
+    { value: 'hobby', label: 'Quietly learning a hobby', desc: 'a thing only you cared about, practiced in your room' },
+    { value: 'family', label: 'Family — loud or quiet', desc: 'the kitchen, the car rides, the inside jokes' },
+    { value: 'reading', label: 'Reading or daydreaming alone', desc: 'a window seat, a borrowed book, somewhere else' },
+    { value: 'adventures', label: 'Small adventures', desc: "the creek behind the house, places adults didn't know about" },
+    { value: 'observing', label: 'Watching the grown-ups', desc: "half understanding, taking notes you didn't know you were taking" },
+  ]},
+  { id: 'scene', painting: 'automat', prompt: 'Which scene appeals to you most?', sub: 'Pick the one your body leans toward.', options: [
+    { value: 'soup', label: 'A bowl of warm soup on a rainy afternoon', desc: 'steam curling, the window blurred' },
+    { value: 'pizza', label: 'A thin slice of pizza on a street in Italy', desc: 'oil on your fingers, vespas humming past' },
+    { value: 'fire', label: 'A bonfire on a cold beach at midnight', desc: 'sparks rising into salt air' },
+    { value: 'library', label: 'A quiet library at golden hour', desc: 'dust motes drifting through long light' },
+    { value: 'market', label: "A crowded market in a city you don't know", desc: 'unfamiliar spices, lost in the best way' },
+    { value: 'porch', label: 'A porch swing on a summer evening', desc: 'cicadas, lemonade, nowhere to be' },
+  ]},
+  { id: 'learning', painting: 'compartmentC', prompt: 'How did you actually learn things growing up?', sub: '', options: [
+    { value: 'school', label: 'In school, paying attention', desc: 'I trusted the system, mostly' },
+    { value: 'mentor', label: 'From one person who took me seriously', desc: 'a teacher, an aunt, a coach' },
+    { value: 'alone', label: 'Alone, in deep dives', desc: 'I went home and figured it out by myself' },
+    { value: 'doing', label: 'By doing it badly first', desc: 'I had to break it before I understood it' },
+    { value: 'overhearing', label: 'By overhearing', desc: 'conversations not meant for me, mostly' },
+  ]},
+  { id: 'group_chat', painting: 'nighthawks', prompt: 'In the group chat, what are you?', sub: '', options: [
+    { value: 'planner', label: 'The planner', desc: 'someone has to make it actually happen' },
+    { value: 'ponderer', label: 'The ponderer', desc: 'I send the long voice notes at 1 a.m.' },
+    { value: 'jester', label: 'The jester', desc: 'I keep it light; humor is how I love people' },
+    { value: 'lurker', label: 'The lurker', desc: 'I read everything, reply rarely, miss nothing' },
+    { value: 'confidant', label: 'The confidant', desc: 'people DM me separately, after' },
+    { value: 'instigator', label: 'The instigator', desc: 'I ask the question that gets everyone going' },
+  ]},
+  { id: 'pace', painting: 'roomsByTheSea', prompt: 'How do you want a story to move?', sub: '', options: [
+    { value: 'slow', label: 'Slowly', desc: 'let me linger; nothing needs to happen yet' },
+    { value: 'steady', label: 'Steadily', desc: 'one thing leading clearly to the next' },
+    { value: 'restless', label: 'Restlessly', desc: 'jump in time, jump in voice, surprise me' },
+    { value: 'urgent', label: 'Urgently', desc: "pull me by the wrist, don't let go" },
+  ]},
+  { id: 'evening', painting: 'hotelRoom', prompt: 'How do you spend a free evening, honestly?', sub: '', options: [
+    { value: 'people', label: 'With people, talking late', desc: 'the best part is after the plates are cleared' },
+    { value: 'project', label: 'Working on something nobody asked for', desc: 'a side thing, a weird project, just for me' },
+    { value: 'wandering', label: 'Wandering — walking, driving, thinking', desc: 'I need to move to think' },
+    { value: 'absorbing', label: 'Reading, watching, listening', desc: 'I want a good thing made by someone else' },
+    { value: 'doing_nothing', label: 'Doing nothing on purpose', desc: 'the ceiling is interesting actually' },
+  ]},
+  { id: 'weather', painting: 'capeCodEvening', prompt: 'What weather lives in your chest?', sub: '', options: [
+    { value: 'storm', label: 'A storm rolling in', desc: 'electric, unresolved' },
+    { value: 'snow', label: 'Slow falling snow', desc: 'hushed, holy' },
+    { value: 'sun', label: 'Bright midday sun', desc: 'clear, sharp-edged' },
+    { value: 'fog', label: 'Soft morning fog', desc: 'dreamlike, half-remembered' },
+    { value: 'dusk', label: 'A long blue dusk', desc: 'wistful, ending' },
+  ]},
+  { id: 'company', painting: 'summerInTheCity', prompt: 'Who do you want to spend time with on the page?', sub: '', options: [
+    { value: 'dreamers', label: 'Dreamers and misfits', desc: 'people slightly out of step with the world' },
+    { value: 'thinkers', label: 'Restless thinkers', desc: 'arguing with God, themselves, the universe' },
+    { value: 'families', label: 'Tangled families', desc: 'love, resentment, dinner table warfare' },
+    { value: 'strangers', label: 'Strangers in strange places', desc: 'a traveler, a city, an encounter' },
+    { value: 'ghosts', label: 'Ghosts and memory', desc: 'the past refusing to stay buried' },
+  ]},
+];
+
+let step = -1;
+const answers = {};
+
+const introEl = document.getElementById('intro');
+const quizEl = document.getElementById('quiz');
+const resultEl = document.getElementById('result');
+
+function show(el) {
+  [introEl, quizEl, resultEl].forEach(e => e.classList.add('hidden'));
+  el.classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[step];
+  setPainting(q.painting);
+  const num = String(step + 1).padStart(2, '0');
+  const tot = String(QUESTIONS.length).padStart(2, '0');
+
+  quizEl.innerHTML = `
+    <div class="step">
+      <span class="step__num">${num} / ${tot}</span>
+      <div class="step__line"></div>
+    </div>
+    <h2 class="display display--md">${q.prompt}</h2>
+    ${q.sub ? `<p class="lede" style="font-size:17px; margin-bottom:2rem;">${q.sub}</p>` : ''}
+    <ul class="options">
+      ${q.options.map(opt => `
+        <li>
+          <button class="option" data-value="${opt.value}">
+            <div class="option__label">${opt.label}</div>
+            <div class="option__desc">${opt.desc}</div>
+          </button>
+        </li>
+      `).join('')}
+    </ul>
+    ${step > 0 ? `<button class="btn btn--ghost" id="back-btn" style="margin-top:2rem; padding:8px 16px; font-size:10px;">← Previous</button>` : ''}
+  `;
+  show(quizEl);
+
+  quizEl.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      answers[q.id] = btn.dataset.value;
+      step++;
+      if (step >= QUESTIONS.length) {
+        renderResult();
+      } else {
+        renderQuestion();
+      }
+    });
+  });
+  const back = document.getElementById('back-btn');
+  if (back) back.addEventListener('click', () => { step--; renderQuestion(); });
+}
+
+function renderResult() {
+  const writer = recommendWriter(answers);
+  setPainting(writer.painting);
+  resultEl.innerHTML = `
+    <div class="portrait" id="result-portrait"></div>
+    <p class="eyebrow">Your Writer</p>
+    <h2 class="display display--xl">${writer.name}</h2>
+    <hr class="rule">
+    <p class="eyebrow" style="margin-bottom:0.5rem;">Begin with</p>
+    <p style="font-family:var(--serif); font-style:italic; font-size:28px; color:var(--ink); margin:0 0 2.5rem; text-shadow:0 2px 20px rgba(0,0,0,0.6); font-weight:500;">${writer.book}</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="writers/${writer.slug}.html">Read the full life ↗</a>
+      <button class="btn btn--ghost" id="restart-btn">Begin Again</button>
+    </div>
+  `;
+  show(resultEl);
+  document.getElementById('result-portrait').innerHTML = PORTRAITS[writer.slug];
+  document.getElementById('restart-btn').addEventListener('click', restart);
+}
+
+function restart() {
+  step = -1;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  setPainting('morningSun');
+  show(introEl);
+}
+
+document.getElementById('begin-btn').addEventListener('click', () => {
+  step = 0;
+  renderQuestion();
+});
+document.getElementById('nav-restart').addEventListener('click', (e) => {
+  e.preventDefault();
+  restart();
+});
+
+// Boot
+injectGrain();
+setPainting('morningSun');
+</script>
+
+</body>
+</html>
